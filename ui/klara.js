@@ -2,8 +2,8 @@
 // Script tags inside gr.HTML don't run, so everything lives here, on delegated listeners.
 (function () {
   "use strict";
-  if (window.__svhClara) return;
-  window.__svhClara = true;
+  if (window.__svhKlara) return;
+  window.__svhKlara = true;
 
   const $ = (sel) => document.querySelector(sel);
 
@@ -15,7 +15,7 @@
   else init();
 
   // Hash router: "#/slug" shows that inner page; "#/" or "" shows home; any other "#id" shows
-  // home and scrolls to that section. Header, footer and the Clara drawer never unmount.
+  // home and scrolls to that section. Header, footer and the Klara drawer never unmount.
   function route() {
     const hash = location.hash || "#/";
     const pages = document.querySelectorAll(".svh-page[data-route]");
@@ -44,19 +44,19 @@
   });
   waitForPage.observe(document.documentElement, { childList: true, subtree: true });
 
-  function chatInput() { return $("#clara-input textarea"); }
+  function chatInput() { return $("#klara-input textarea"); }
 
   function openDrawer(focusInput = true) {
-    document.body.classList.add("clara-open");
-    const drawer = $("#clara-drawer");
+    document.body.classList.add("klara-open");
+    const drawer = $("#klara-drawer");
     if (drawer) drawer.setAttribute("aria-hidden", "false");
     if (focusInput) setTimeout(() => chatInput() && chatInput().focus(), 160);
   }
 
   function closeDrawer() {
     stopVoice();
-    document.body.classList.remove("clara-open");
-    const drawer = $("#clara-drawer");
+    document.body.classList.remove("klara-open");
+    const drawer = $("#klara-drawer");
     if (drawer) drawer.setAttribute("aria-hidden", "true");
     const launcher = $(".svh-launcher");
     if (launcher) launcher.focus();
@@ -68,10 +68,10 @@
   }
 
   // One code path for every entry point: write the prompt into the chat box, then press Send.
-  function sendToClara(prompt) {
+  function sendToKlara(prompt) {
     openDrawer(false);
     const box = chatInput();
-    const send = $("#clara-send");
+    const send = $("#klara-send");
     if (!box || !send) return;
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
     setter.call(box, prompt);
@@ -80,13 +80,13 @@
   }
 
   // ---------- Channels: one agent, several doors ----------
-  const CHANNEL_LABELS = { web: "Web chat", voice: "Phone call with Clara", sms: "Text message · Sierra Valley Health", portal: "MySierra portal · signed in" };
+  const CHANNEL_LABELS = { web: "Web chat", voice: "Phone call with Klara", sms: "Text message · Sierra Valley Health", portal: "MySierra portal · signed in" };
   let channel = "web";
 
   function setChannel(ch) {
     channel = CHANNEL_LABELS[ch] ? ch : "web";
-    const box = $("#clara-channel textarea") || $("#clara-channel input");
-    const btn = $("#clara-channel-set");
+    const box = $("#klara-channel textarea") || $("#klara-channel input");
+    const btn = $("#klara-channel-set");
     if (!box || !btn) return;
     const proto = box.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, "value").set.call(box, channel);
@@ -99,7 +99,7 @@
     openDrawer(channel !== "voice");
   }
 
-  // Voice: the browser's own speech recognition (patient) and speech synthesis (Clara). Free, no keys.
+  // Voice: the browser's own speech recognition (patient) and speech synthesis (Klara). Free, no keys.
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognizer = null;
   let lastSpoken = "";
@@ -124,7 +124,7 @@
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(box, result[0].transcript);
         box.dispatchEvent(new Event("input", { bubbles: true }));
       }
-      if (result.isFinal) { recognizer.stop(); sendToClara(result[0].transcript); }
+      if (result.isFinal) { recognizer.stop(); sendToKlara(result[0].transcript); }
     };
     recognizer.onerror = () => micLabel("Didn't catch that. Tap to talk", false);
     recognizer.onend = () => { recognizer = null; micLabel("Tap to talk", false); };
@@ -136,13 +136,13 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
-  // Speak Clara's newest reply on a call. Reads the DOM only (never writes), debounced.
+  // Speak Klara's newest reply on a call. Reads the DOM only (never writes), debounced.
   let speakTimer = null;
   const speakObserver = new MutationObserver(() => {
     if (channel !== "voice" || !window.speechSynthesis) return;
     clearTimeout(speakTimer);
     speakTimer = setTimeout(() => {
-      const rows = document.querySelectorAll("#clara-chat .message-row");
+      const rows = document.querySelectorAll("#klara-chat .message-row");
       const last = rows[rows.length - 1];
       if (!last || !last.classList.contains("bot-row") || last.querySelector(".typing-dots")) return;
       const text = last.innerText.trim();
@@ -153,7 +153,7 @@
     }, 700);
   });
   const watchChat = new MutationObserver(() => {
-    const chat = $("#clara-chat");
+    const chat = $("#klara-chat");
     if (chat) { watchChat.disconnect(); speakObserver.observe(chat, { childList: true, subtree: true, characterData: true }); }
   });
   watchChat.observe(document.documentElement, { childList: true, subtree: true });
@@ -162,15 +162,15 @@
     const ch = ev.target.closest("[data-channel]");
     if (ch) { ev.preventDefault(); setChannel(ch.getAttribute("data-channel")); return; }
     if (ev.target.closest("[data-voice-mic]")) { ev.preventDefault(); listen(); return; }
-    const t = ev.target.closest("[data-clara-prompt],[data-clara-open],[data-clara-close],[data-presenter-toggle],[data-demo-reset]");
+    const t = ev.target.closest("[data-klara-prompt],[data-klara-open],[data-klara-close],[data-presenter-toggle],[data-demo-reset]");
     if (!t) return;
-    if (t.hasAttribute("data-clara-prompt")) {
+    if (t.hasAttribute("data-klara-prompt")) {
       ev.preventDefault();
-      sendToClara(t.getAttribute("data-clara-prompt"));
-    } else if (t.hasAttribute("data-clara-open")) {
+      sendToKlara(t.getAttribute("data-klara-prompt"));
+    } else if (t.hasAttribute("data-klara-open")) {
       ev.preventDefault();
       openDrawer();
-    } else if (t.hasAttribute("data-clara-close")) {
+    } else if (t.hasAttribute("data-klara-close")) {
       ev.preventDefault();
       closeDrawer();
     } else if (t.hasAttribute("data-presenter-toggle")) {
@@ -180,19 +180,19 @@
       if (on) openDrawer(false);
     } else if (t.hasAttribute("data-demo-reset")) {
       ev.preventDefault();
-      const reset = $("#clara-reset");
+      const reset = $("#klara-reset");
       if (reset) reset.click();
     }
   });
 
   document.addEventListener("submit", (ev) => {
-    const form = ev.target.closest("[data-clara-form]");
+    const form = ev.target.closest("[data-klara-form]");
     if (!form) return;
     ev.preventDefault();
     const input = form.querySelector("input");
     const text = (input.value || "").trim();
     input.value = "";
-    if (text) sendToClara(text);
+    if (text) sendToKlara(text);
     else openDrawer();
   });
 
@@ -215,6 +215,6 @@
   });
 
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && document.body.classList.contains("clara-open")) closeDrawer();
+    if (ev.key === "Escape" && document.body.classList.contains("klara-open")) closeDrawer();
   });
 })();

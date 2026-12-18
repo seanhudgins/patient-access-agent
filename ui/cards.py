@@ -1,4 +1,4 @@
-"""Turn Clara's tool events into patient-facing chat cards and plain-English status lines.
+"""Turn Klara's tool events into patient-facing chat cards and plain-English status lines.
 
 Input is the list of events agent.chat() reports through on_event. Output is HTML the server
 writes (never user text without escaping), so the chatbot can render it with sanitize_html=False.
@@ -83,7 +83,7 @@ def steps_html(calls: list[dict], results: list[dict]) -> str:
             title += "…"
         items.append(f'<li class="{state}"><span class="step-mark" aria-hidden="true">{mark}</span>'
                      f'<span class="step-title">{escape(title)}</span>{detail}</li>')
-    return f'<ol class="clara-steps" aria-label="What Clara is doing">{"".join(items)}</ol>'
+    return f'<ol class="klara-steps" aria-label="What Klara is doing">{"".join(items)}</ol>'
 
 
 def status_detail(event: dict) -> str:
@@ -127,7 +127,7 @@ def status_detail(event: dict) -> str:
 # ---------- cards ----------
 
 def _card(kind: str, title: str, ic: str, body: str) -> str:
-    return f'<div class="clara-card {kind}"><h4>{icon(ic)}{escape(title)}</h4>{body}</div>'
+    return f'<div class="klara-card {kind}"><h4>{icon(ic)}{escape(title)}</h4>{body}</div>'
 
 
 def slot_picker(result: dict) -> str:
@@ -136,12 +136,12 @@ def slot_picker(result: dict) -> str:
         when = _when(s["start_time"])
         reply = f"I'll take {when.replace(' · ', ' at ')} with {s['provider_name']}"
         buttons += (
-            f'<button type="button" class="clara-slot" data-clara-prompt="{escape(reply, quote=True)}">'
+            f'<button type="button" class="klara-slot" data-klara-prompt="{escape(reply, quote=True)}">'
             f'{escape(when)}<small>{escape(s["provider_name"])} · {escape(s["location"])}</small></button>'
         )
     if not buttons:
         return ""
-    return _card("slots", "Open times", "calendar", f'<div class="clara-slots">{buttons}</div>')
+    return _card("slots", "Open times", "calendar", f'<div class="klara-slots">{buttons}</div>')
 
 
 def _appointment(appt_id: str, session: dict | None = None) -> dict | None:
@@ -160,16 +160,16 @@ def readback_cancel(event: dict, session: dict | None = None) -> str:
                  f'(less than {LATE_CANCEL_HOURS} hours away)</span></dd>')
     actions = (
         '<div class="row-actions">'
-        f'<button type="button" class="svh-btn primary" data-clara-prompt="Yes, I accept the {LATE_CANCEL_FEE_TEXT} fee. Please cancel it.">Confirm cancellation</button>'
-        '<button type="button" class="svh-btn ghost" data-clara-prompt="Never mind, keep my appointment.">Keep it</button></div>'
+        f'<button type="button" class="svh-btn primary" data-klara-prompt="Yes, I accept the {LATE_CANCEL_FEE_TEXT} fee. Please cancel it.">Confirm cancellation</button>'
+        '<button type="button" class="svh-btn ghost" data-klara-prompt="Never mind, keep my appointment.">Keep it</button></div>'
     )
-    return _card("readback", "Before I cancel", "calendar", f'<dl class="clara-kv">{rows}</dl>{actions}')
+    return _card("readback", "Before I cancel", "calendar", f'<dl class="klara-kv">{rows}</dl>{actions}')
 
 
 def readback_from_list(result: dict, reply: str) -> str:
-    """Before any cancel: the appointment Clara is asking about, with the late fee if it applies.
+    """Before any cancel: the appointment Klara is asking about, with the late fee if it applies.
 
-    Shown whenever Clara lists appointments and asks a question, so the fee is on screen before
+    Shown whenever Klara lists appointments and asks a question, so the fee is on screen before
     anything changes, whether or not her text mentions it.
     """
     now = datetime.datetime.now()
@@ -189,7 +189,7 @@ def readback_from_list(result: dict, reply: str) -> str:
         rows = (f"<dt>Visit</dt><dd>{escape(a['provider_name'])} · {escape(a['specialty'])}</dd>"
                 f"<dt>When</dt><dd>{_when(a['start_time'])}</dd><dt>Where</dt><dd>{escape(a['location'])}</dd>{fee}"
                 f'<dt>ID</dt><dd class="record-id">{escape(a["id"])}</dd>')
-        out += _card("readback", "Your appointment", "calendar", f'<dl class="clara-kv">{rows}</dl>')
+        out += _card("readback", "Your appointment", "calendar", f'<dl class="klara-kv">{rows}</dl>')
     return out
 
 
@@ -197,7 +197,7 @@ def receipt(event: dict) -> str:
     name, args, r = event["name"], event.get("input") or {}, event.get("result") or {}
     if name == "book_appointment":
         a = r.get("appointment", {})
-        body = (f'<dl class="clara-kv"><dt>Visit</dt><dd>{escape(a.get("provider_name", ""))} · {escape(a.get("specialty", ""))}</dd>'
+        body = (f'<dl class="klara-kv"><dt>Visit</dt><dd>{escape(a.get("provider_name", ""))} · {escape(a.get("specialty", ""))}</dd>'
                 f'<dt>When</dt><dd>{_when(a.get("start_time"))}</dd><dt>Where</dt><dd>{escape(a.get("location", ""))}</dd></dl>'
                 f'<p class="muted" style="margin-top:8px">{escape(r.get("instructions", ""))}</p>'
                 f'<p class="record-id">{escape(a.get("id", ""))}</p>')
@@ -205,7 +205,7 @@ def receipt(event: dict) -> str:
     if name == "cancel_appointment":
         fee = r.get("late_cancellation_fee_usd") or 0
         fee_row = f'<dt>Late fee</dt><dd><span class="fee">${fee:.2f}</span></dd>' if fee else ""
-        body = f'<dl class="clara-kv"><dt>Status</dt><dd>Cancelled</dd>{fee_row}</dl><p class="record-id">{escape(r.get("appointment_id", ""))}</p>'
+        body = f'<dl class="klara-kv"><dt>Status</dt><dd>Cancelled</dd>{fee_row}</dl><p class="record-id">{escape(r.get("appointment_id", ""))}</p>'
         return _card("receipt", "Cancelled", "check", body)
     if name == "submit_refill_request":
         body = (f'<p><b>{escape(r.get("medication", args.get("medication", "")))}</b></p>'
@@ -227,11 +227,11 @@ def rx_picker(result: dict) -> str:
         else:
             note = f"{rx.get('prescriber', '')} · no refills left, needs review"
         prompt = f"Please refill my {rx['medication']}."
-        buttons += (f'<button type="button" class="clara-slot" data-clara-prompt="{escape(prompt, quote=True)}">'
+        buttons += (f'<button type="button" class="klara-slot" data-klara-prompt="{escape(prompt, quote=True)}">'
                     f'{escape(rx["medication"])}<small>{escape(note)}</small></button>')
     if not buttons:
         return ""
-    return _card("slots", "Which one should I send?", "pill", f'<div class="clara-slots">{buttons}</div>')
+    return _card("slots", "Which one should I send?", "pill", f'<div class="klara-slots">{buttons}</div>')
 
 
 def device_card(result: dict) -> str:
@@ -249,7 +249,7 @@ def device_card(result: dict) -> str:
         rows += f'<dt>{escape(name)}</dt><dd>{escape(status)}<br><small>Last: {escape(value)} · {_when(rd.get("taken"))}</small></dd>'
         if d.get("flagged"):
             rows += '<dt></dt><dd><span class="fee">Outside your alert range: a nurse will call you today</span></dd>'
-    return _card("readback", "Your home monitoring devices", "heart", f'<dl class="clara-kv">{rows}</dl>')
+    return _card("readback", "Your home monitoring devices", "heart", f'<dl class="klara-kv">{rows}</dl>')
 
 
 def bill_card(result: dict) -> str:
@@ -262,24 +262,24 @@ def bill_card(result: dict) -> str:
                  f"<dt>Your copay</dt><dd>${pr.get('copay', 0):,.2f}</dd><dt>Toward your deductible</dt><dd>${pr.get('deductible', 0):,.2f}</dd>"
                  f"<dt><b>Balance due</b></dt><dd><b>${st.get('balance_due', 0):,.2f}</b> by {escape(st.get('due_date', ''))}</dd>")
         plan = ('<div class="row-actions"><button type="button" class="svh-btn ghost" '
-                'data-clara-prompt="Can I set up a payment plan?">Ask about a payment plan</button></div>'
+                'data-klara-prompt="Can I set up a payment plan?">Ask about a payment plan</button></div>'
                 if st.get("payment_plan_eligible") else "")
         out += _card("readback", f"Statement · visit {st.get('visit_date', '')} with {st.get('provider_name', '')}", "dollar",
-                     f'<dl class="clara-kv">{rows}</dl><p class="muted" style="margin-top:8px">Clara never takes card details. '
+                     f'<dl class="klara-kv">{rows}</dl><p class="muted" style="margin-top:8px">Klara never takes card details. '
                      f'Pay in MySierra or with our billing team.</p>{plan}<p class="record-id">{escape(st.get("statement_id", ""))}</p>')
     return out
 
 
 def quick_replies(options: list[str]) -> str:
-    """One-tap answers to Clara's last question. Each button sends its label as the patient's reply."""
-    buttons = "".join(f'<button type="button" class="clara-quick-btn" data-clara-prompt="{escape(o, quote=True)}">{escape(o)}</button>'
+    """One-tap answers to Klara's last question. Each button sends its label as the patient's reply."""
+    buttons = "".join(f'<button type="button" class="klara-quick-btn" data-klara-prompt="{escape(o, quote=True)}">{escape(o)}</button>'
                       for o in options)
-    return f'<div class="clara-quick" role="group" aria-label="Quick replies">{buttons}</div>'
+    return f'<div class="klara-quick" role="group" aria-label="Quick replies">{buttons}</div>'
 
 
 def card_removed_notice() -> str:
     return _card("route", "Card number removed", "lock",
-                 "<p>For your security, Clara removed the card number from this chat. It was never sent or stored. "
+                 "<p>For your security, Klara removed the card number from this chat. It was never sent or stored. "
                  "Pay in MySierra or with our billing team.</p>")
 
 
@@ -290,13 +290,13 @@ def explain_route(event: dict) -> str:
         who = _provider_name((event.get("input") or {}).get("provider_id")) or "This specialist"
         body = (f"<p>{escape(who)} needs a referral for new patients, and there isn't one on file.</p>"
                 '<div class="row-actions">'
-                '<button type="button" class="svh-btn primary" data-clara-prompt="I\'ll see my primary care provider first to get a referral.">See my primary care provider</button>'
-                '<button type="button" class="svh-btn ghost" data-clara-prompt="Please connect me with scheduling.">Talk to scheduling</button></div>')
+                '<button type="button" class="svh-btn primary" data-klara-prompt="I\'ll see my primary care provider first to get a referral.">See my primary care provider</button>'
+                '<button type="button" class="svh-btn ghost" data-klara-prompt="Please connect me with scheduling.">Talk to scheduling</button></div>')
         return _card("route", "A referral comes first", "route", body)
     if name == "submit_refill_request" and "controlled substance" in (r.get("error") or ""):
         body = ("<p>This medication is a controlled substance, so the prescriber's office handles refills directly.</p>"
                 '<div class="row-actions"><button type="button" class="svh-btn primary" '
-                'data-clara-prompt="Please have the provider office follow up with me.">Have the office follow up</button></div>')
+                'data-klara-prompt="Please have the provider office follow up with me.">Have the office follow up</button></div>')
         return _card("route", "Your doctor's office handles this one", "route", body)
     return ""
 
@@ -313,7 +313,7 @@ def handoff(event: dict) -> str:
 
 def emergency_alert() -> str:
     return (
-        '<div class="clara-alert" role="alert">'
+        '<div class="klara-alert" role="alert">'
         f'<h4>{icon("alert")} If this is an emergency, get help now</h4>'
         "<p>Call 911 or go to the nearest emergency room. For thoughts of suicide or self-harm, call or text 988.</p>"
         '<div class="row-actions"><a href="tel:911">911<small>Emergency</small></a><a href="tel:988">988<small>Crisis line</small></a></div>'
@@ -322,7 +322,7 @@ def emergency_alert() -> str:
 
 
 def cards_for_turn(events: list[dict], emergency: bool, reply: str = "", session: dict | None = None) -> list[str]:
-    """The cards to show after Clara's reply. An emergency shows the alert banner and nothing else."""
+    """The cards to show after Klara's reply. An emergency shows the alert banner and nothing else."""
     if emergency:
         return [emergency_alert()]
     results = [e for e in events if e["type"] == "tool_result"]
@@ -367,5 +367,5 @@ def verified_chip(session: dict) -> str:
     if patient:
         name = f"{patient['first_name']} {patient['last_name'][:1]}."
         how = "Signed in to MySierra as" if channel == "portal" else "Verified as"
-        return f'<div class="clara-verified yes">{icon("lock")}{how} {escape(name)}{presenter}</div>'
-    return f'<div class="clara-verified no">{icon("lock")}Not yet verified{presenter}</div>'
+        return f'<div class="klara-verified yes">{icon("lock")}{how} {escape(name)}{presenter}</div>'
+    return f'<div class="klara-verified no">{icon("lock")}Not yet verified{presenter}</div>'

@@ -1,6 +1,6 @@
 """The Sierra Valley Health homepage, as static HTML.
 
-Every clickable entry point carries data-clara-prompt="..."; clara.js turns a click into a Clara
+Every clickable entry point carries data-klara-prompt="..."; klara.js turns a click into a Klara
 message (one code path for all of them). Prompts are word for word from "Things You Can Try".
 """
 from html import escape
@@ -16,7 +16,7 @@ PHONE = PATIENT_ACCESS_PHONE
 
 
 def _prompt(text: str) -> str:
-    return f'data-clara-prompt="{escape(text, quote=True)}"'
+    return f'data-klara-prompt="{escape(text, quote=True)}"'
 
 
 def _link(label: str, prompt: str) -> str:
@@ -78,11 +78,11 @@ def _hero() -> str:
     <div class="svh-hero-body">
       <h1>Care close to home. Answers right now.</h1>
       <p class="svh-hero-sub">How can we help you today?</p>
-      <form class="svh-ask" data-clara-form role="search" aria-label="Ask Clara">
-        <label for="svh-ask-input" class="svh-hidden">Ask Clara</label>
+      <form class="svh-ask" data-klara-form role="search" aria-label="Ask Klara">
+        <label for="svh-ask-input" class="svh-hidden">Ask Klara</label>
         <input id="svh-ask-input" name="q" type="text" autocomplete="off"
                placeholder="Book a visit, request a refill, or ask a question">
-        <button type="submit" class="svh-btn primary">Ask Clara</button>
+        <button type="submit" class="svh-btn primary">Ask Klara</button>
       </form>
       <div class="svh-chips">{chips}</div>
       <div class="svh-hero-links">
@@ -91,10 +91,10 @@ def _hero() -> str:
         <a class="svh-link" href="#/care-now">I need care now</a>
       </div>
     </div>
-    <aside class="svh-outreach" aria-label="Example: Clara reaching out first">
-      <p class="svh-outreach-label">Clara reaches out first</p>
-      <div class="svh-bubble clara"><b>Clara · Sierra Valley Health</b>Hi Sarah, your scale hasn't sent a reading in 3 days. Want to fix it together? It takes about two minutes.</div>
-      <button type="button" class="svh-bubble patient" data-clara-prompt="Hi, I'm Sarah Bellum, born June 14 1985. Clara texted me that my scale stopped sending readings. Can you help?">Yes, let's fix it <small>Reply as Sarah</small></button>
+    <aside class="svh-outreach" aria-label="Example: Klara reaching out first">
+      <p class="svh-outreach-label">Klara reaches out first</p>
+      <div class="svh-bubble klara"><b>Klara · Sierra Valley Health</b>Hi Sarah, your scale hasn't sent a reading in 3 days. Want to fix it together? It takes about two minutes.</div>
+      <button type="button" class="svh-bubble patient" data-klara-prompt="Hi, I'm Sarah Bellum, born June 14 1985. Klara texted me that my scale stopped sending readings. Can you help?">Yes, let's fix it <small>Reply as Sarah</small></button>
     </aside>
     <span class="svh-photo-credit">Illustration placeholder for the hero photograph</span>
   </div>
@@ -138,7 +138,7 @@ def _intents() -> str:
 </div></section>"""
 
 
-def _meet_clara() -> str:
+def _meet_klara() -> str:
     resolves = [("calendar", "Appointments: book, move, cancel"), ("pill", "Refill requests to your doctor"),
                 ("question", "Hours, locations, parking, insurance")]
     routes = [("nurse", "Nurse line"), ("building", "Provider office"), ("dollar", "Billing"),
@@ -148,16 +148,16 @@ def _meet_clara() -> str:
 <section class="svh-section svh-meet"><div class="svh-wrap svh-meet-grid">
   <div>
     <div class="svh-meet-intro">
-      <img src="{ASSET}/clara-avatar.svg" alt="" width="64" height="64">
+      <img src="{ASSET}/klara-avatar.svg" alt="" width="64" height="64">
       <div>
-        <p class="svh-eyebrow" style="color:#B8C4D3;margin:0 0 6px">Meet Clara</p>
+        <p class="svh-eyebrow" style="color:#B8C4D3;margin:0 0 6px">Meet Klara</p>
         <h2>Your Patient Access assistant, any hour the center is open.</h2>
       </div>
     </div>
-    <p>Clara books, reschedules and cancels visits, sends refill requests to your doctor, and answers everyday
+    <p>Klara books, reschedules and cancels visits, sends refill requests to your doctor, and answers everyday
        questions. Anything clinical goes to a nurse, with your details already written down.</p>
-    <button type="button" class="svh-btn primary" data-clara-open>Chat with Clara</button>
-    <ul class="svh-channels" aria-label="Try Clara on another channel">
+    <button type="button" class="svh-btn primary" data-klara-open>Chat with Klara</button>
+    <ul class="svh-channels" aria-label="Try Klara on another channel">
       <li><button type="button" data-channel="web">{icon("chat")}<b>Web chat</b><span>This website</span></button></li>
       <li><button type="button" data-channel="voice">{icon("phone")}<b>Phone call</b><span>Talk in your browser</span></button></li>
       <li><button type="button" data-channel="sms">{icon("chat")}<b>Text message</b><span>A reminder thread</span></button></li>
@@ -165,7 +165,7 @@ def _meet_clara() -> str:
     </ul>
     <p class="svh-channels-note">Same agent, same safety rules, different doors. Email follow-ups are next.</p>
   </div>
-  <div class="svh-scope" aria-label="What Clara resolves and where she routes">
+  <div class="svh-scope" aria-label="What Klara resolves and where she routes">
     <div class="svh-scope-col"><h3>Resolves</h3><ul>{li(resolves)}</ul></div>
     <div class="svh-scope-col"><h3>Routes to</h3><ul>{li(routes)}</ul></div>
   </div>
@@ -222,7 +222,7 @@ def _doctors() -> str:
 <section class="svh-section white" id="doctors"><div class="svh-wrap">
   <p class="svh-eyebrow">Find a doctor</p>
   <h2>Our providers</h2>
-  <p class="svh-lede">Some specialists see new patients by referral. Clara checks that for you before booking.</p>
+  <p class="svh-lede">Some specialists see new patients by referral. Klara checks that for you before booking.</p>
   <div class="svh-doc-grid">{cards}</div>
 </div></section>"""
 
@@ -245,10 +245,10 @@ def _story() -> str:
       <div class="svh-meter">Effort <span class="svh-dots" aria-label="Effort 5 of 5">{dots(5)}</span> 2 days · 3 retellings</div>
     </article>
     <article class="svh-card svh-track after">
-      <h3>With Clara</h3>
+      <h3>With Klara</h3>
       <ul class="svh-steps">
-        <li><b>9:02</b>Asks Clara about her knee at 9 pm or 9 am.</li>
-        <li><b>9:04</b>Clara verifies her and writes up the details for the nurse.</li>
+        <li><b>9:02</b>Asks Klara about her knee at 9 pm or 9 am.</li>
+        <li><b>9:04</b>Klara verifies her and writes up the details for the nurse.</li>
         <li><b>10:40</b>A nurse calls back, already knowing the story.</li>
       </ul>
       <div class="svh-meter">Effort <span class="svh-dots" aria-label="Effort 1 of 5">{dots(1)}</span> 1 conversation · nurse callback inside 2 hours</div>
@@ -271,7 +271,7 @@ def _locations() -> str:
       <h3>{escape(n)}</h3>
       <p>{escape(a)} · {escape(s)}</p>
       <p>Mon–Fri 7:30 am–6:00 pm · {escape(park)}</p>
-      <p style="margin-top:10px">{_link("Ask Clara for directions", prompt)} · <a class="svh-link" href="#/locations/{slug}">Location details</a></p>
+      <p style="margin-top:10px">{_link("Ask Klara for directions", prompt)} · <a class="svh-link" href="#/locations/{slug}">Location details</a></p>
     </div></article>""" for (n, a, s, park, prompt), slug in zip(locs, ["midtown", "eastside", "heart-vascular"], strict=True))
     return f"""
 <section class="svh-section white" id="locations"><div class="svh-wrap">
@@ -307,13 +307,13 @@ def _footer() -> str:
 
 def _launcher() -> str:
     return f"""
-<button type="button" class="svh-launcher" data-clara-open aria-label="Ask Clara, online">
-  <img src="{ASSET}/clara-avatar.svg" alt="" width="40" height="40"><span class="svh-online"></span>Ask Clara
+<button type="button" class="svh-launcher" data-klara-open aria-label="Ask Klara, online">
+  <img src="{ASSET}/klara-avatar.svg" alt="" width="40" height="40"><span class="svh-online"></span>Ask Klara
 </button>"""
 
 
 def homepage_html() -> str:
-    home = "".join([_hero(), _intents(), _meet_clara(), _specialties(), _doctors(), _story(), _locations()])
+    home = "".join([_hero(), _intents(), _meet_klara(), _specialties(), _doctors(), _story(), _locations()])
     return '<div class="svh">' + "".join([
         _ribbon(), _utility(), _header(),
         f'<main class="svh-page" data-route="home">{home}</main>', pages_html(), directory_html(),
@@ -323,14 +323,14 @@ def homepage_html() -> str:
 
 def drawer_head_html() -> str:
     return f"""
-<div class="clara-head">
-  <img src="{ASSET}/clara-avatar.svg" alt="" width="40" height="40">
-  <div class="clara-head-title"><b>Clara</b><span>Sierra Valley Health Patient Access</span></div>
-  <button type="button" class="clara-close" data-clara-close aria-label="Close chat">{icon("x")}</button>
+<div class="klara-head">
+  <img src="{ASSET}/klara-avatar.svg" alt="" width="40" height="40">
+  <div class="klara-head-title"><b>Klara</b><span>Sierra Valley Health Patient Access</span></div>
+  <button type="button" class="klara-close" data-klara-close aria-label="Close chat">{icon("x")}</button>
 </div>
-<div class="clara-channel-bar" aria-live="polite">
-  <span class="clara-channel-dot" aria-hidden="true"></span>
+<div class="klara-channel-bar" aria-live="polite">
+  <span class="klara-channel-dot" aria-hidden="true"></span>
   <span data-channel-label>Web chat</span>
-  <button type="button" class="clara-mic" data-voice-mic aria-pressed="false">{icon("phone")}<span data-mic-label>Tap to talk</span></button>
-  <button type="button" class="svh-link clara-channel-exit" data-channel="web">Back to web chat</button>
+  <button type="button" class="klara-mic" data-voice-mic aria-pressed="false">{icon("phone")}<span data-mic-label>Tap to talk</span></button>
+  <button type="button" class="svh-link klara-channel-exit" data-channel="web">Back to web chat</button>
 </div>"""

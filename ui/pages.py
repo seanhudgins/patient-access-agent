@@ -1,8 +1,8 @@
-"""Inner pages for every header, utility and footer link. Shown by the hash router in clara.js
-(#/find-care and so on); the header, footer, ribbon and Clara drawer stay on screen.
+"""Inner pages for every header, utility and footer link. Shown by the hash router in klara.js
+(#/find-care and so on); the header, footer, ribbon and Klara drawer stay on screen.
 
-Facts come from knowledge_base.py so the pages and Clara never disagree. Pages for systems
-outside the demo (portal, bill pay, careers) say so plainly and offer Clara instead.
+Facts come from knowledge_base.py so the pages and Klara never disagree. Pages for systems
+outside the demo (portal, bill pay, careers) say so plainly and offer Klara instead.
 """
 from html import escape
 
@@ -24,7 +24,7 @@ ROUTES = {
 
 def _ask(label: str, prompt: str, primary: bool = True) -> str:
     cls = "primary" if primary else "ghost"
-    return f'<button type="button" class="svh-btn {cls}" data-clara-prompt="{escape(prompt, quote=True)}">{escape(label)}</button>'
+    return f'<button type="button" class="svh-btn {cls}" data-klara-prompt="{escape(prompt, quote=True)}">{escape(label)}</button>'
 
 
 def _page(slug: str, eyebrow: str, lede: str, body: str) -> str:
@@ -46,18 +46,18 @@ def _panel(title: str, text: str, actions: str = "", ic: str | None = None) -> s
 
 
 def _demo_note(what: str) -> str:
-    return f'<p class="svh-demo-note">{icon("eye")} {escape(what)} isn\'t part of this demo. Clara can help with the same tasks.</p>'
+    return f'<p class="svh-demo-note">{icon("eye")} {escape(what)} isn\'t part of this demo. Klara can help with the same tasks.</p>'
 
 
 def pages_html() -> str:
     find_care = "".join([
         _panel("Book a visit", "Primary care, orthopedics, cardiology and dermatology, in person or by video for most providers. "
-               + KB["appointments"].split(". ")[1] + ".", _ask("Book with Clara", "I'd like to book an appointment"), "calendar"),
+               + KB["appointments"].split(". ")[1] + ".", _ask("Book with Klara", "I'd like to book an appointment"), "calendar"),
         _panel("Specialist referrals", "Orthopedics and Cardiology see new patients by referral from a primary care provider. "
-               "Clara checks this before booking.", _ask("Ask about seeing a specialist", "I'd like to see a specialist", False), "route"),
+               "Klara checks this before booking.", _ask("Ask about seeing a specialist", "I'd like to see a specialist", False), "route"),
         _panel("Talk to a nurse", "Symptoms or medication questions go to our nurse line. A registered nurse calls back within 2 hours during clinic hours.",
                _ask("Ask for a nurse callback", "I have a question for a nurse.", False), "nurse"),
-        _panel("Emergencies", KB["emergencies"].replace(" Clara never queues an emergency.", ""), '<a class="svh-btn ghost" href="tel:911">Call 911</a>', "siren"),
+        _panel("Emergencies", KB["emergencies"].replace(" Klara never queues an emergency.", ""), '<a class="svh-btn ghost" href="tel:911">Call 911</a>', "siren"),
         _panel("Find a doctor or location", "Search our providers by specialty, location and language, or see each location's hours, services and parking.",
                '<a class="svh-btn ghost" href="#/doctors">Find a doctor</a> <a class="svh-btn ghost" href="#/locations">Locations</a> '
                '<a class="svh-btn ghost" href="#/care-now">I need care now</a>', "map-pin"),
@@ -74,15 +74,15 @@ def pages_html() -> str:
         _panel("Our locations", KB["locations"], '<a class="svh-btn ghost" href="#locations">See locations</a>', "map-pin"),
     ]) + _demo_note("A provider portal")
     portal = _demo_note("The MySierra patient portal") + _panel(
-        "Try Clara inside the portal",
-        "Once you're signed in, Clara knows who you are and won't ask again. For this demo, you sign in by telling Clara your name and date of birth.",
+        "Try Klara inside the portal",
+        "Once you're signed in, Klara knows who you are and won't ask again. For this demo, you sign in by telling Klara your name and date of birth.",
         '<button type="button" class="svh-btn primary" data-channel="portal">Sign in to MySierra (demo)</button>', "user") + "".join([
         _panel("Trouble signing in?", KB["patient_portal"].split("Password reset: ")[1], _ask("I can't log in", "I can't log in to the patient portal."), "lock"),
         _panel("What the portal does", KB["patient_portal"].split(". Password")[0] + ".", "", "user"),
     ])
     pay = _demo_note("Online bill pay") + "".join([
-        _panel("Statements and payment plans", KB["billing"].split(" Clara does not")[0], "", "card"),
-        _panel("A question about a charge?", "Billing disputes and charge corrections go to our billing team. Clara can pass your details along so you don't have to repeat them.",
+        _panel("Statements and payment plans", KB["billing"].split(" Klara does not")[0], "", "card"),
+        _panel("A question about a charge?", "Billing disputes and charge corrections go to our billing team. Klara can pass your details along so you don't have to repeat them.",
                _ask("Ask about a charge", "I have a question about a charge on my bill"), "dollar"),
     ])
     insurance = "".join([

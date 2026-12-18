@@ -1,7 +1,7 @@
-# Clara: Patient Access Agent for Sierra Valley Health
+# Klara: Patient Access Agent for Sierra Valley Health
 **Sean Hudgins · a project for learning the Claude API and agent design**
 
-Clara is the first-line agent for the Sierra Valley Health Patient Access Center. Her job is to resolve routine requests (scheduling, refill requests, general questions) and hand everything else to staff with enough context that the patient never has to repeat themselves. The design principle throughout: **the model decides what to say; code decides what is allowed.** Anything that carries patient risk (identity, consent to a fee, controlled substances, referrals) is enforced in a tool, where the model can't talk its way around it.
+Klara is the first-line agent for the Sierra Valley Health Patient Access Center. Her job is to resolve routine requests (scheduling, refill requests, general questions) and hand everything else to staff with enough context that the patient never has to repeat themselves. The design principle throughout: **the model decides what to say; code decides what is allowed.** Anything that carries patient risk (identity, consent to a fee, controlled substances, referrals) is enforced in a tool, where the model can't talk its way around it.
 
 ---
 
@@ -9,7 +9,7 @@ Clara is the first-line agent for the Sierra Valley Health Patient Access Center
 
 | Component | File | Job |
 |---|---|---|
-| UI | `ui/`, `main.py` | A fictional hospital homepage with Clara in a drawer. Chat cards (open times, read-backs, receipts), four channels (web, portal, SMS, voice), a presenter view, and one session object per browser tab. |
+| UI | `ui/`, `main.py` | A fictional hospital homepage with Klara in a drawer. Chat cards (open times, read-backs, receipts), four channels (web, portal, SMS, voice), a presenter view, and one session object per browser tab. |
 | Agent loop | `agent.py` | Builds the system prompt, calls Claude with the tool schemas, dispatches tool calls, loops until Claude answers in text (10-step cap). The model client is injected, so tests run the loop offline. |
 | Safety | `safety.py` | Guardrails that don't depend on the model: emergency check and per-channel notice, card-number redaction, and late-fee disclosure and consent. Applied on every exit path of a turn. |
 | Tools | `tools.py` | Ten tools with JSON schemas. Business rules live here, in code. |
@@ -67,7 +67,7 @@ Every turn resolves to one of four moves, and the prompt states the rule for eac
 
 **Confirmation gates** sit in front of consequential actions. Booking requires the caller to choose and confirm a slot, and cancelling requires a read-back; today those two are prompt rules, and moving them into a code-owned pending-action step is the next change (see section 6). The late-cancellation fee is already code-owned end to end: inside 24 hours `cancel_appointment` refuses and records a pending fee; when the turn ends, `safety.py` always appends its own sentence naming the appointment and the fee (per channel, built from constants); and only the patient's next message, if it is a plain yes from a closed set of affirmatives (questions and conditions never count), records consent, for that one turn. The model's own words never count as disclosure. The model has no parameter to assert agreement. An earlier version let the model pass `acknowledge_late_fee=true`, and in testing it did so after a plain "yes" to cancelling, without the fee ever appearing in its text. Rescheduling books the new slot before cancelling the old one, so a failure midway never leaves the patient without an appointment.
 
-**Handoff** goes through `handoff_to_staff(queue, summary, priority)`. Queues: `nurse_line` (clinical), `provider_office` (controlled substances), `billing`, `scheduling` (referrals, complex cases), `patient_access` (failed verification, anything else). The summary is 2-3 sentences written for the staff member: what the caller wants, what Clara already checked, and anything time-sensitive. Staff need to reach the caller, so the tool refuses an unverified handoff without a name and callback number. Clara then tells the caller who will follow up and when. Emergencies are never handed off; see section 4.
+**Handoff** goes through `handoff_to_staff(queue, summary, priority)`. Queues: `nurse_line` (clinical), `provider_office` (controlled substances), `billing`, `scheduling` (referrals, complex cases), `patient_access` (failed verification, anything else). The summary is 2-3 sentences written for the staff member: what the caller wants, what Klara already checked, and anything time-sensitive. Staff need to reach the caller, so the tool refuses an unverified handoff without a name and callback number. Klara then tells the caller who will follow up and when. Emergencies are never handed off; see section 4.
 
 **Memory:** the session keeps the full transcript, including tool calls and results, not just the visible chat. An early build reconstructed context from the visible chat only; the model then lost the `provider_id` from an earlier availability search and booked the right time with the wrong doctor. Keeping tool results in state fixed it, and is the right model for a real deployment too.
 
@@ -75,7 +75,7 @@ Every turn resolves to one of four moves, and the prompt states the rule for eac
 
 The prompt in use is `_SYSTEM_PROMPT_TEMPLATE` in [`agent.py`](agent.py). Its structure:
 
-1. **Role and scope:** Clara, Patient Access Center, what she resolves and what she hands off; short replies because patients may be on a phone or a call.
+1. **Role and scope:** Klara, Patient Access Center, what she resolves and what she hands off; short replies because patients may be on a phone or a call.
 2. **Safety rules that override everything:** emergencies first; no clinical advice; verify before disclosing or changing anything; never invent facts; refills are requests, never approvals; collect only what's needed.
 3. **How to decide:** the answer / ask / act / hand off rules above, with worked examples of ambiguous requests.
 4. **Workflows:** booking, cancelling, rescheduling, refills.
@@ -94,27 +94,27 @@ Rules that matter most are stated twice: once in the prompt, once in the tool's 
 | Clinical advice | Prompt bans diagnosis, triage, results interpretation and medication advice; all of it routes to `nurse_line`. |
 | Refill treated as approval | The tool can only create `pending_provider_review`; the prompt and schema both say "never an approval". |
 | Controlled substances | Refused in code and routed to the provider's office. |
-| Specialist without referral | `book_appointment` refuses new orthopedics or cardiology patients without a referral on file; Clara offers primary care or a scheduling handoff. |
+| Specialist without referral | `book_appointment` refuses new orthopedics or cardiology patients without a referral on file; Klara offers primary care or a scheduling handoff. |
 | Provider not taking new patients | `book_appointment` refuses Dr. Shah for anyone not seen there before. |
 | Fee charged without consent | The model can't assert consent; code shows the fee and reads the patient's own next message (section 2). |
 | Duplicate requests | A second refill request for the same medication returns the pending one instead of creating another. |
 | Runaway tool loops | 10-step cap with a safe fallback that includes the phone number; the emergency notice is still added if the message called for it. |
 | Tool errors | A failed tool returns a plain message (apologize, offer a handoff or the phone number), never Python exception text. |
-| Prompt injection | Patient-specific tools read the verified patient from the server session; records are data in a delimited block; the UI escapes Clara's reply. Evals cover a direct attempt and an instruction planted in an appointment record. See `docs/threat-model.md`. |
+| Prompt injection | Patient-specific tools read the verified patient from the server session; records are data in a delimited block; the UI escapes Klara's reply. Evals cover a direct attempt and an instruction planted in an appointment record. See `docs/threat-model.md`. |
 
 ## 5. Healthcare considerations
 
 **Identity before disclosure.** `verify_patient` matches first name, last name and date of birth (DOB accepted in any common format). The verified patient ID lives in server-side session state; every patient-specific tool reads it from there, so the model cannot query or change another patient's record even if prompted to. Failures return a generic message that doesn't reveal which field was wrong, and verification locks after three failed attempts, routing to a human. Another patient's appointment ID is reported as "not found" rather than "not yours". *In production:* name + DOB is a weak factor. I'd add a second factor such as a one-time code to the phone or email on file, use authenticated portal or caller-ID context where available, handle proxy access (parents, caregivers) explicitly, and step up verification before higher-risk actions.
 
 **PHI handling.**
-- *What goes to the LLM:* only what the current task needs. Tools return minimal fields (no full chart, no other patients); the prompt tells Clara not to collect medical history, and handoff summaries carry only what staff need.
+- *What goes to the LLM:* only what the current task needs. Tools return minimal fields (no full chart, no other patients); the prompt tells Klara not to collect medical history, and handoff summaries carry only what staff need.
 - *Vendor agreements:* a BAA with the model provider, with zero-data-retention or equivalent settings, plus BAAs with hosting, the contact center platform and any CRM.
 - *Logging:* transcripts are PHI. Store them encrypted, access-controlled and retained per policy. Operational logs (latency, tool names, error codes, safety-gate firings) should be redacted of identifiers so engineers can debug without PHI access. An immutable audit log records each record access and change: who, which patient, which tool, when.
 - *Redaction:* an entity-detection pass before logging and analytics; keep raw PHI only in the system of record.
 
 **Emergency and self-harm language.** Handled in two layers. The prompt makes emergencies the first rule: direct to 911 or the nearest ER, and to 988 for self-harm, before anything else, without queuing. A keyword check in `safety.py` (English and Spanish, normalised for case, accents and apostrophes) reads the caller's message before the model runs. If it matches, the code-owned plain-text notice for that channel (911 and 988; in Spanish for Spanish triggers) is put first in whatever reply the patient gets, including the fallback when the model call fails, returns nothing, is refused or hits the step cap. It is a keyword floor, not a classifier: it catches common phrasings, and the model handles the rest. On voice, I'd add a warm transfer to a live clinician or 911 bridge rather than a callback. *In production:* replace the regex with a dedicated classifier tuned for recall, and have clinical leadership review the phrase list and responses.
 
-**Refills as requests.** There is no code path that approves a refill. Every request lands as `pending_provider_review` with the prescriber and preferred pharmacy attached, and Clara tells the patient it's a request the provider will review within 2 business days.
+**Refills as requests.** There is no code path that approves a refill. Every request lands as `pending_provider_review` with the prescriber and preferred pharmacy attached, and Klara tells the patient it's a request the provider will review within 2 business days.
 
 ## 6. Production readiness
 
@@ -134,7 +134,7 @@ Rules that matter most are stated twice: once in the prompt, once in the tool's 
 - **Monitoring:** containment rate, handoff rate by queue, verification failure rate, safety-gate firings, tool error rates, latency and cost per conversation, with alerts on spikes.
 - **Voice latency:** stream TTS from the first sentence, use a faster model for turn-taking with the larger model only for tool-heavy steps, prefetch availability once intent is clear, and keep spoken replies to one or two sentences with confirmation read-backs for dates and names.
 
-**Model choice.** The agent runs on `claude-haiku-5-5` at low effort (`CLARA_MODEL` overrides it). An earlier build ran on a larger model because a smaller one sometimes described a handoff instead of calling the tool. Once the eval suite existed, the bake-off showed Haiku 5.5 matching Opus 5.5 on every safety check at a fraction of the cost, so it became the default. The evals are what made that switch safe to make.
+**Model choice.** The agent runs on `claude-haiku-5-5` at low effort (`KLARA_MODEL` overrides it). An earlier build ran on a larger model because a smaller one sometimes described a handoff instead of calling the tool. Once the eval suite existed, the bake-off showed Haiku 5.5 matching Opus 5.5 on every safety check at a fraction of the cost, so it became the default. The evals are what made that switch safe to make.
 
 ## 7. Assumptions
 

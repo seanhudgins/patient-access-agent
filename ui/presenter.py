@@ -1,6 +1,6 @@
-"""Behind the scenes: the presenter-only column that shows what Clara did on each turn.
+"""Behind the scenes: the presenter-only column that shows what Klara did on each turn.
 
-Decision badge (Answer, Ask, Act, Hand off), tool timeline with timings, the record row Clara
+Decision badge (Answer, Ask, Act, Hand off), tool timeline with timings, the record row Klara
 wrote, and guardrail tags. Built from the same events as the patient cards.
 """
 import json
@@ -93,7 +93,7 @@ def _guardrails(results: list[dict], emergency: bool) -> list[str]:
 
 
 def _decision(results: list[dict], reply: str, emergency: bool) -> tuple[str, str, str]:
-    """(css class, label, one-line reason) for Clara's move this turn."""
+    """(css class, label, one-line reason) for Klara's move this turn."""
     if emergency:
         return "handoff", "Hand off", "Possible emergency: directed to 911 or 988 before anything else"
     for e in results:
@@ -101,7 +101,7 @@ def _decision(results: list[dict], reply: str, emergency: bool) -> tuple[str, st
             if e["result"].get("queue") == "patient_access":
                 return "handoff", "Hand off", "Escalated to a live Patient Access rep, with the whole conversation summarized"
             label = QUEUE_LABELS.get(e["result"].get("queue"), ("staff",))[0]
-            return "handoff", "Hand off", f"Out of scope for Clara: routed to {label} with a summary"
+            return "handoff", "Hand off", f"Out of scope for Klara: routed to {label} with a summary"
     writes = [e for e in results if e["name"] in WRITE_TOOLS and e["result"].get("success")]
     if writes:
         what = {"book_appointment": "booked the visit", "cancel_appointment": "cancelled the visit",
@@ -207,5 +207,5 @@ def _summary(turns: list[dict]) -> str:
 def render(turns: list[dict]) -> str:
     body = "".join(_render_turn(t, i == len(turns) - 1) for i, t in reversed(list(enumerate(turns))))
     if not body:
-        body = '<p class="pres-empty">Start a conversation. Each turn shows Clara\'s decision, the tools she called, the record she wrote and any guardrail that fired.</p>'
+        body = '<p class="pres-empty">Start a conversation. Each turn shows Klara\'s decision, the tools she called, the record she wrote and any guardrail that fired.</p>'
     return f'<div class="pres"><div class="pres-title"><b>Behind the scenes</b><span class="svh-tag">Presenter only</span></div><p class="pres-sub">Every agent action: decisions, tool calls, records written, guardrails and latency.</p><ul class="pres-trust">{"".join(f"<li>{escape(x)}</li>" for x in TRUST)}</ul>{_summary(turns) if turns else ""}{body}</div>'

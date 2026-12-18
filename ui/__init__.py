@@ -1,1 +1,1 @@
-"""Sierra Valley Health demo UI: homepage, Clara drawer, chat cards and presenter panel."""
+"""Sierra Valley Health demo UI: homepage, Klara drawer, chat cards and presenter panel."""

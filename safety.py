@@ -1,6 +1,6 @@
 """Guardrails enforced in code, shared by the agent loop and the UI.
 
-Nothing here depends on the model behaving: each check reads the patient's message or Clara's final
+Nothing here depends on the model behaving: each check reads the patient's message or Klara's final
 reply and changes what the patient sees, whatever the model did.
 
 - Emergencies: a keyword floor (English and Spanish), checked before the model runs. When it fires, the
@@ -10,7 +10,7 @@ reply and changes what the patient sees, whatever the model did.
 - Late-cancel fee: code always adds its own fee sentence (naming the appointment) to the reply the patient
   sees, and records agreement only from the patient's next message, if it is a plain yes. The model can't
   assert consent.
-- Markdown links and images in Clara's replies are flattened to text, so a reply can't carry a link or a
+- Markdown links and images in Klara's replies are flattened to text, so a reply can't carry a link or a
   tracking image.
 """
 from __future__ import annotations

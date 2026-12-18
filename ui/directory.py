@@ -1,7 +1,7 @@
 """Directory pages: find a doctor (with filters) and doctor profiles, locations and location detail,
 "I need care now", and one page per specialty. Shown by the hash router like the other inner pages.
 
-Every button that talks to Clara sends a generic request that matches its label.
+Every button that talks to Klara sends a generic request that matches its label.
 """
 from html import escape
 
@@ -15,7 +15,7 @@ PHONE = PATIENT_ACCESS_PHONE
 
 
 def _prompt(text: str) -> str:
-    return f'data-clara-prompt="{escape(text, quote=True)}"'
+    return f'data-klara-prompt="{escape(text, quote=True)}"'
 
 
 def _shell(route: str, crumbs: list[tuple[str, str]], eyebrow: str, title: str, lede: str, body: str) -> str:
@@ -96,7 +96,7 @@ def _doctors_page() -> str:
     cards = "".join(_doctor_card(p) for p in providers)
     body = f'{filters}<div class="svh-doc-grid" data-dir-list>{cards}</div><p class="svh-dir-empty" data-dir-empty hidden>No doctors match those filters.</p>'
     return _shell("doctors", [], "Find a doctor", "Find a doctor",
-                  "Filter by specialty, location or language. Some specialists see new patients by referral; Clara checks that for you.", body)
+                  "Filter by specialty, location or language. Some specialists see new patients by referral; Klara checks that for you.", body)
 
 
 def _doctor_profile(p: dict) -> str:
@@ -104,7 +104,7 @@ def _doctor_profile(p: dict) -> str:
     last = p["name"].replace("Dr. ", "")
     loc_slug = _loc_slug(p["location"])
     spec_slug = _spec_slug(p["specialty"])
-    referral = ("New patients need a referral from a primary care provider. Clara checks for one before booking."
+    referral = ("New patients need a referral from a primary care provider. Klara checks for one before booking."
                 if p["referral_required_for_new_patients"] else "No referral needed.")
     body = f"""
 <div class="svh-profile">
@@ -163,7 +163,7 @@ def _location_page(loc: dict) -> str:
       <dt>Accessibility</dt><dd>{escape(loc['accessible'])}</dd>
     </dl>
     <div class="svh-actions">
-      <button type="button" class="svh-btn primary" {_prompt(f"How do I get to the {loc['name']}, and where do I park?")}>Ask Clara for directions</button>
+      <button type="button" class="svh-btn primary" {_prompt(f"How do I get to the {loc['name']}, and where do I park?")}>Ask Klara for directions</button>
       <button type="button" class="svh-btn ghost" {_prompt(f"I'd like to book an appointment at the {loc['name']}")}>Book a visit here</button>
     </div>
   </div>
@@ -189,7 +189,7 @@ def _care_now_page() -> str:
     <h3>{icon(ic)} {escape(t)}</h3><p>{escape(d)}</p><div class="svh-actions">{a}</div>
   </div></article>""" for ic, t, d, a, cls in options)
     return _shell("care-now", [], "I need care now", "Get care now",
-                  "Start at the top: if it could be an emergency, call 911 first. Clara never handles emergencies.",
+                  "Start at the top: if it could be an emergency, call 911 first. Klara never handles emergencies.",
                   f'<div class="svh-panels">{cards}</div>')
 
 
@@ -200,7 +200,7 @@ def _specialty_page(slug: str, s: dict) -> str:
 <div class="svh-panels">
   <article class="svh-card svh-panel"><div class="svh-card-body"><h3>{icon(s['icon'])} What we treat</h3><ul class="svh-list">{treats}</ul>
     <p class="svh-doc-meta">{escape(s['note'])}</p>
-    <div class="svh-actions"><button type="button" class="svh-btn primary" {_prompt(f"I'd like to see someone in {s['name']}")}>Book with Clara</button></div>
+    <div class="svh-actions"><button type="button" class="svh-btn primary" {_prompt(f"I'd like to see someone in {s['name']}")}>Book with Klara</button></div>
   </div></article>
 </div>
 <h2 class="svh-subhead">Our {escape(s['name'].lower())} providers</h2>

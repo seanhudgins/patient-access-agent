@@ -106,7 +106,7 @@ def list_appointments(session: dict) -> dict:
         for a in sorted(get_store(session).appointments().values(), key=lambda a: a["start_time"])
         if a["patient_id"] == patient["id"]
     ]
-    # Flag appointments inside the late-cancel window. This is information for Clara only: listing
+    # Flag appointments inside the late-cancel window. This is information for Klara only: listing
     # is not disclosure. The fee counts as disclosed when code has put it in a reply the patient saw
     # (safety.ensure_fee_disclosed), after cancel_appointment asks for agreement.
     now = datetime.datetime.now()
@@ -460,7 +460,7 @@ def handoff_to_staff(
         result = create_case_sf(
             subject=f"[{queue}] {summary[:80]}",
             description=f"Caller: {handoff['caller']} ({handoff['patient_id']})\n"
-                        f"Callback: {handoff['callback_phone']}\nSource: Clara virtual assistant\n\n{summary}",
+                        f"Callback: {handoff['callback_phone']}\nSource: Klara virtual assistant\n\n{summary}",
             priority={"urgent": "High", "high": "High"}.get(priority, "Medium"),
         )
         if not result["success"]:
