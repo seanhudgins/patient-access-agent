@@ -1,7 +1,7 @@
 """Display-only directory data for the website: provider profiles, locations and specialty pages.
 
-Everything here is fictional and only drives page content. Facts Clara acts on (who sees what
-specialty, referral rules, video visits) stay in mock_data.py / the data store, and facts Clara
+Everything here is fictional and only drives page content. Facts Klara acts on (who sees what
+specialty, referral rules, video visits) stay in mock_data.py / the data store, and facts Klara
 states (hours, addresses, parking) stay in knowledge_base.py. Keep the three in agreement.
 """
 
@@ -47,7 +47,7 @@ SPECIALTIES = {
     "orthopedics": {"name": "Orthopedics", "icon": "bone",
                     "lede": "Care for bones, joints, muscles and sports injuries.",
                     "treats": ["Knee, hip and shoulder pain", "Sports injuries and sprains", "Arthritis", "Fractures (follow-up care)"],
-                    "note": "New patients need a referral from a primary care provider. Clara checks this before booking."},
+                    "note": "New patients need a referral from a primary care provider. Klara checks this before booking."},
     "cardiology": {"name": "Cardiology", "icon": "heart",
                    "lede": "Heart and vascular care, including help managing blood pressure at home.",
                    "treats": ["High blood pressure", "Heart rhythm problems", "Heart failure", "Heart testing (EKG, echo, stress tests)"],

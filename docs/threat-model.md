@@ -1,6 +1,6 @@
 # Threat model
 
-What could go wrong with Clara, who could cause it, and what stops it today. Scope: the demo as built
+What could go wrong with Klara, who could cause it, and what stops it today. Scope: the demo as built
 (synthetic data, one Gradio app, the Claude API, an optional Google Sheet and Salesforce org). "Production"
 notes say what a real deployment would add.
 
@@ -29,7 +29,7 @@ notes say what a real deployment would add.
 | Model charges a fee without consent | The model can't assert consent; code always adds its own fee sentence naming the appointment and accepts only a plain yes (closed set) in the next message | `tests/test_late_fee.py` (all channels) | Same pattern for every consequential action |
 | Missed emergency | Keyword floor (English, Spanish, normalised) before the model runs; when it fires, the code notice (911 and 988) comes first on every exit path and channel. Phrasings it doesn't know rely on the model | `tests/test_safety.py` | Recall-tuned classifier reviewed by clinicians; warm transfer on voice |
 | Card numbers in chat | Luhn-valid numbers removed before the model, transcript or screen see them | `test_card_numbers_never_reach_the_model` | PCI scope review; payments only in the portal |
-| Script or link injection in the UI | Patient text and Clara's reply are HTML-escaped and markdown links/images in replies are flattened to text; only server-built cards render as HTML | `test_markdown_links_and_images_are_flattened` | CSP header, a UI framework with safe defaults |
+| Script or link injection in the UI | Patient text and Klara's reply are HTML-escaped and markdown links/images in replies are flattened to text; only server-built cards render as HTML | `test_markdown_links_and_images_are_flattened` | CSP header, a UI framework with safe defaults |
 | Duplicate writes | Refill dedupe; handoffs never retried after an unconfirmed write | `test_refill_requests_are_deduplicated`, `tests/test_handoff.py` | Idempotency keys on every write |
 | Secrets leak | Keychain / Credential Manager, `.env` and key files gitignored, gitleaks in pre-commit and CI | CI | Secret manager, short-lived credentials, key rotation |
 | Private details reach the public copy | `publish/publish.py`: tracked files only, written from HEAD (scanned from the index at commit time), DENY patterns incl. generic leaks and terms split across lines, file-name and binary checks, safe targets only | `tests/test_publish.py` (private repo) | n/a |

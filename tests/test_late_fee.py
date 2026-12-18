@@ -1,6 +1,6 @@
 """The late-cancel fee: code owns disclosure and consent.
 
-The bug (STATUS, 2026-11-18): Clara cancelled an appointment under 24 hours away after a plain "yes",
+The bug (STATUS, 2026-11-18): Klara cancelled an appointment under 24 hours away after a plain "yes",
 without the fee ever appearing in her text. The model used to pass acknowledge_late_fee=true; now the
 model can't assert consent at all. The fee must appear in a reply the patient sees (code appends it if
 the model leaves it out), and only the patient's next message, if it's a plain yes, counts as agreement.

@@ -176,14 +176,14 @@ def _build_slots() -> dict[str, list[str]]:
 
 AVAILABLE_SLOTS: dict[str, list[str]] = _build_slots()
 
-# Refill requests and staff handoffs start empty; Clara creates them during the demo.
+# Refill requests and staff handoffs start empty; Klara creates them during the demo.
 MOCK_REFILL_REQUESTS: list[dict] = []
 MOCK_HANDOFFS: list[dict] = []
 
 
 # Heart Health at Home: the remote blood-pressure program (modelled on real-world
 # remote-monitoring programs). Readings are synthetic. "flagged" is set by the program's
-# care-team alert range, not by Clara: she never interprets a reading.
+# care-team alert range, not by Klara: she never interprets a reading.
 def _device(kind: str, connection: str, last_sync_days: int, reading: dict, flagged: bool) -> dict:
     last = _at(last_sync_days, "07:40")
     return {"program": "Heart Health at Home", "device": kind, "connection": connection, "last_sync": last,
@@ -202,7 +202,7 @@ HOME_DEVICES = {
               _device(_SCALE, "not_syncing", -3, {"weight_lb": 141.6, "change_2_days_lb": 0.4}, False)],
 }
 
-# Billing statements. Amounts are synthetic; Clara explains them but never takes payment details.
+# Billing statements. Amounts are synthetic; Klara explains them but never takes payment details.
 def _statement(sid, days_ago, provider, location, facility, professional, paid, copay, deductible, due_in):
     return {"statement_id": sid, "visit_date": _on(-days_ago), "provider_name": provider, "location": location,
             "charges": [{"type": "Facility charge (the clinic)", "amount": facility},

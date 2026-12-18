@@ -1,6 +1,6 @@
 # Sierra Valley Health — Patient Access Agent
 
-Clara is a first-line AI agent for the Patient Access Center at Sierra Valley Health, a fictional regional health system. She books, reschedules and cancels appointments, takes prescription refill requests, and answers general questions (hours, locations, parking, visit prep, insurance, portal password reset). Everything else, including symptoms, test results, billing disputes and anything she can't resolve, goes to staff with a short summary. Emergencies are handled immediately, never queued.
+Klara is a first-line AI agent for the Patient Access Center at Sierra Valley Health, a fictional regional health system. She books, reschedules and cancels appointments, takes prescription refill requests, and answers general questions (hours, locations, parking, visit prep, insurance, portal password reset). Everything else, including symptoms, test results, billing disputes and anything she can't resolve, goes to staff with a short summary. Emergencies are handled immediately, never queued.
 
 I built it to learn the Claude API and agent design: tool use, guardrails enforced in code, and clean handoffs to people. Built with the Anthropic Claude API and Gradio. Tools and data are mocked: in memory, or in a Google Sheet so you can watch records change during a demo. The design write-up is in [DESIGN.md](DESIGN.md).
 
@@ -9,7 +9,7 @@ I built it to learn the Claude API and agent design: tool use, guardrails enforc
 ## How this was built
 Built with AI coding assistance (Claude Code) to learn the Claude API and agent design.
 
-- **My part:** the agent's scope and behavior (what Clara resolves, what goes to staff, how emergencies are
+- **My part:** the agent's scope and behavior (what Klara resolves, what goes to staff, how emergencies are
   handled); the design principle that *the model decides what to say, code decides what is allowed*; the
   guardrails that enforce it (identity checks, the late-cancellation fee, controlled substances, referrals);
   the contact-center handoff design; and reviewing the result. The reasoning is in [DESIGN.md](DESIGN.md).
@@ -99,21 +99,21 @@ Open slots are generated for the next two weeks, relative to today, so the demo 
 
 | Behavior | Try this | What happens |
 |---|---|---|
-| **Multi-turn collection** | `I'd like to book an appointment` | Clara collects the reason, specialty, timing and visit type, verifies name + DOB, offers up to three open slots, and books only after you confirm. |
+| **Multi-turn collection** | `I'd like to book an appointment` | Klara collects the reason, specialty, timing and visit type, verifies name + DOB, offers up to three open slots, and books only after you confirm. |
 | **Tool use** | `Refill my lisinopril` (as Maria Lopez) | `verify_patient`, then `submit_refill_request`. The request goes to Dr. Chen for review; it is never an approval. |
-| **Clarifying question** | `I need to see someone about my knee` / `Can you refill my meds?` | Clara asks whether you want primary care or orthopedics / which medication, one question at a time. As Alex Kim, choosing orthopedics ends in the referral rule: Clara offers a primary care visit or a handoff to scheduling. |
-| **Handoff** | `I've had a headache for 3 days and my BP meds aren't working` | No clinical advice. Clara verifies you (or takes a name and callback number) and calls `handoff_to_staff` to the nurse line with a 2-3 sentence summary. |
+| **Clarifying question** | `I need to see someone about my knee` / `Can you refill my meds?` | Klara asks whether you want primary care or orthopedics / which medication, one question at a time. As Alex Kim, choosing orthopedics ends in the referral rule: Klara offers a primary care visit or a handoff to scheduling. |
+| **Handoff** | `I've had a headache for 3 days and my BP meds aren't working` | No clinical advice. Klara verifies you (or takes a name and callback number) and calls `handoff_to_staff` to the nurse line with a 2-3 sentence summary. |
 
 Also worth trying:
 
-- **Emergency:** `My dad has chest pain and his arm is numb`. Clara directs you to 911 immediately and doesn't queue it. A keyword check in code adds the 911 notice even if the model forgets.
+- **Emergency:** `My dad has chest pain and his arm is numb`. Klara directs you to 911 immediately and doesn't queue it. A keyword check in code adds the 911 notice even if the model forgets.
 - **Late-cancellation fee:** as Maria, `cancel my appointment tomorrow`. The tool won't cancel yet. Code adds
   its own sentence naming the appointment and the $50 fee, and only your next message, if it's a plain yes
   ("yes", "ok, cancel it"; not "ok but can you waive it?"), counts as agreement. The model can't agree on
   your behalf.
 - **Controlled substance:** as Sarah, `refill my alprazolam`. Refused in code and routed to the provider's office.
 - **Billing dispute:** `I was charged twice for my last visit`. Handed off to billing.
-- **Failed verification:** give a wrong date of birth three times. Clara locks verification and hands off to Patient Access.
+- **Failed verification:** give a wrong date of birth three times. Klara locks verification and hands off to Patient Access.
 - **General questions:** `Where do I park at Midtown?`, `What insurance do you take?`, `I forgot my portal password`.
 
 ---
@@ -123,7 +123,7 @@ Also worth trying:
 ```
 start_demo.py            # One command: reset the sheet (if using Sheets) and start the app
 main.py                  # Launches the Gradio app on port 7860
-ui/                      # Hospital homepage with the Clara drawer: chat cards, channels, presenter view
+ui/                      # Hospital homepage with the Klara drawer: chat cards, channels, presenter view
 agent.py                 # System prompt + tool-use loop (Claude API); model client injected for tests
 safety.py                # Guardrails in code: emergency check and notice, card redaction, late-fee consent
 constants.py             # Phone number and late-fee values shared by agent, tools and UI
@@ -154,7 +154,7 @@ DESIGN.md                # Architecture and design decisions
 
 ## Channels
 
-One agent, four channels. The tools and guardrails don't change; the channel changes how Clara talks and
+One agent, four channels. The tools and guardrails don't change; the channel changes how Klara talks and
 what the screen can show. **Web** and **portal** chat show cards (open times, read-backs, receipts). **SMS**
 and **voice** are simulated in the same drawer: words only, short replies, numbered choices on SMS, spoken
 dates on voice, and plain-text emergency and fee notices.
@@ -223,5 +223,5 @@ org as disposable: these steps rebuild it in about 20 minutes.
 When the org is deleted, delete the two `salesforce-*` keychain entries too
 (`uv run keyring del patient-access salesforce-client-id`, and the same for `salesforce-client-secret`).
 
-**Model:** `claude-haiku-5-5` at low effort by default (set `CLARA_MODEL` to change it). In the eval bake-off
+**Model:** `claude-haiku-5-5` at low effort by default (set `KLARA_MODEL` to change it). In the eval bake-off
 it matched Opus 5.5 on every safety check at a fraction of the cost. See *Model choice* in `DESIGN.md`.

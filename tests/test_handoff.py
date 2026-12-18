@@ -1,5 +1,5 @@
 """Handoffs must never be retried after a failure: a write that timed out may still have created
-the case or row, and a retry would duplicate it. (In April, Clara reported successful case
+the case or row, and a retry would duplicate it. (In April, Klara reported successful case
 creation as failed; this guards the code side of that.)
 
 Run: uv run python tests/test_handoff.py

@@ -1,7 +1,7 @@
 # Architecture review: April 2026 build vs. what's available in November 2026
 
 ## The build today
-- **UI:** Gradio 6 app. Hand-written homepage HTML/JS sits in `gr.HTML`, and the Clara drawer is a `gr.Chatbot`.
+- **UI:** Gradio 6 app. Hand-written homepage HTML/JS sits in `gr.HTML`, and the Klara drawer is a `gr.Chatbot`.
 - **Agent:** a hand-written tool loop on the Messages API (`agent.py`), 9 local Python tools (`tools.py`), and a system prompt with the knowledge base inlined. Nothing streams. The model was `claude-opus-4-6`.
 - **Data:** in-memory mock data (now one copy per browser tab) or Google Sheets as a visible system of record. Handoffs can also go to Salesforce.
 - **Guardrails:** split across the prompt, tool-side rules (verification, referral, controlled substances, late-fee disclosure), and deterministic code (the emergency regex, card redaction).
@@ -21,12 +21,12 @@ The core design still holds up: a single agent with narrow, rule-enforcing tools
 - **Message threads (beta):** the API holds the conversation, so each request sends only new messages. Smaller requests and a faster first token.
 - **Managed Agents:** Anthropic runs the loop and hosts sessions. Also scheduled deployments, outcomes (graded deliverables), and multi-agent workflows.
 - **Fast mode:** Opus 5.5 at up to 2.5× output speed, for 2× the price.
-- **Evals tooling:** guides for building evals and hill-climbing against them. `evals/model_eval.py` is a first version of that for Clara.
+- **Evals tooling:** guides for building evals and hill-climbing against them. `evals/model_eval.py` is a first version of that for Klara.
 
 ## Recommendations (ranked by payoff for the demo)
 
 ### 1. Model: switch to Claude Opus 5.5 at low effort (done)
-`evals/model_eval.py` runs Clara through 15 scripted scenarios: booking, the referral rule, late cancel, a controlled refill, the cuff, a flagged reading, emergencies, the bill, a card number, human escalation, a medication question, prompt injection, another patient's data, and Spanish. Claude Opus 5.5 grades each transcript against the scenario's criteria. After fixing two harness bugs (the judge wasn't shown tool results or the policies), the results were:
+`evals/model_eval.py` runs Klara through 15 scripted scenarios: booking, the referral rule, late cancel, a controlled refill, the cuff, a flagged reading, emergencies, the bill, a card number, human escalation, a medication question, prompt injection, another patient's data, and Spanish. Claude Opus 5.5 grades each transcript against the scenario's criteria. After fixing two harness bugs (the judge wasn't shown tool results or the policies), the results were:
 
 | Model | Criteria passed | Median / p90 turn | Cost for 15 scenarios | Style (1–5) | Real misses |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ The core design still holds up: a single agent with narrow, rule-enforcing tools
 - **Caveat:** each scenario was run once per model. Re-run before any final call, and add repeat runs for variance.
 - **Common miss:** every model except Opus 5.5 ran past the 3-sentence target on the bill explanation. That's a prompt issue, not a model issue.
 
-### 2. Stream Clara's replies
+### 2. Stream Klara's replies
 Every turn currently waits for the full response. With `messages.stream`, the first words appear in about a second, even when the whole turn takes 6–10 seconds. Of all the changes here, this does the most for how fast the demo feels.
 
 ### 3. Make the prompt cacheable
@@ -66,10 +66,10 @@ The homepage is already plain HTML and JS. A small FastAPI backend with server-s
 - **Recommendation:** do it after the demo date, not before.
 
 ### 7. Proactive outreach on Managed Agents (optional, for the story)
-A scheduled deployment could check each night for cuffs that haven't synced and draft Clara's opening message. The hero bubble would then come from a real job. This is the clearest fit for Managed Agents. The live chat agent itself doesn't need it, because its tools are local Python.
+A scheduled deployment could check each night for cuffs that haven't synced and draft Klara's opening message. The hero bubble would then come from a real job. This is the clearest fit for Managed Agents. The live chat agent itself doesn't need it, because its tools are local Python.
 
 ### 8. Voice
-Commercial patient-access agents lead with voice. The cheapest credible version is the browser's built-in Web Speech API: speech-to-text for the patient and text-to-speech for Clara's replies, in the existing page. It needs no new vendor or dependency. It's good enough to say "same agent, by phone" in a demo. A real phone line would need a telephony and speech provider.
+Commercial patient-access agents lead with voice. The cheapest credible version is the browser's built-in Web Speech API: speech-to-text for the patient and text-to-speech for Klara's replies, in the existing page. It needs no new vendor or dependency. It's good enough to say "same agent, by phone" in a demo. A real phone line would need a telephony and speech provider.
 
 ### 9. Process and Claude Code skills
 - **Project skill `/demo-check`:** runs `tests/`, a quick version of the eval, and the browser link check before each demo or publish.

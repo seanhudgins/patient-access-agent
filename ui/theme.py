@@ -48,9 +48,9 @@ def build_theme() -> gr.themes.Base:
 
 
 def head_html() -> str:
-    script = (UI_DIR / "clara.js").read_text(encoding="utf-8")
+    script = (UI_DIR / "klara.js").read_text(encoding="utf-8")
     return (
-        '<meta name="description" content="Sierra Valley Health (fictional) demo homepage with Clara, a Patient Access assistant.">'
+        '<meta name="description" content="Sierra Valley Health (fictional) demo homepage with Klara, a Patient Access assistant.">'
         '<link rel="icon" type="image/svg+xml" href="/gradio_api/file=ui/assets/favicon.svg">'
         '<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'

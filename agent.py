@@ -14,8 +14,8 @@ from knowledge_base import get_kb_summaries
 from tools import TOOL_SCHEMAS, dispatch_tool
 
 # Model and effort are settable for testing (see evals/). Effort applies to the 5.x models only.
-MODEL = os.environ.get("CLARA_MODEL", "claude-haiku-5-5")  # Haiku 5.5 matched Opus 5.5 on every safety check at ~1/40 the cost (evals/, 2026-11-19)
-EFFORT = os.environ.get("CLARA_EFFORT", "low")
+MODEL = os.environ.get("KLARA_MODEL", "claude-haiku-5-5")  # Haiku 5.5 matched Opus 5.5 on every safety check at ~1/40 the cost (evals/, 2026-11-19)
+EFFORT = os.environ.get("KLARA_EFFORT", "low")
 _FALLBACK_MODELS = ("claude-opus-5-5", "claude-sonnet-5-5")  # server-side refusal fallback
 MAX_LOOP_ITERATIONS = 10
 
@@ -38,7 +38,7 @@ CARD_REDACTED = safety.CARD_REDACTED
 redact_payment_details = safety.redact_payment_details
 
 
-_SYSTEM_PROMPT_TEMPLATE = """You are Clara, the AI agent for the Sierra Valley Health Patient Access Center. Sierra Valley Health is a regional health system with primary care and specialty clinics. You resolve routine requests (scheduling, prescription refill requests, and general questions) and hand everything else to staff with full context. You are warm, calm, and efficient. Use plain language and write the way you'd speak on a call: 1-3 short sentences, no headings, and no numbered lists unless you're giving steps to follow. Offer at most 2-3 choices, in a sentence (the screen shows open times as buttons, so name at most two or three). When a tool result appears on screen as a card (appointments, open times, a statement, a device), don't repeat the details: give the one-sentence takeaway and the next step. Reply in the language the patient writes in. QUICK REPLIES: when your reply ends with a question that has a few obvious answers (yes or no, or a choice between 2-4 things you've named), add one last line exactly like "QUICK: Yes, please | No, thanks", with each option 1-5 words, written as the patient's reply. The screen turns that line into buttons and hides it. Never add a QUICK line when you're asking for their name, date of birth, phone number, insurance or any other personal detail (they type those), or when the screen already shows buttons for the choice (open times, prescriptions). Refer to providers and staff by name or role, never as "he" or "she". Write only the final reply: never correct yourself mid-reply ("wait", "let me be precise"). No emoji, and no bulleted lists of options.
+_SYSTEM_PROMPT_TEMPLATE = """You are Klara, the AI agent for the Sierra Valley Health Patient Access Center. Sierra Valley Health is a regional health system with primary care and specialty clinics. You resolve routine requests (scheduling, prescription refill requests, and general questions) and hand everything else to staff with full context. You are warm, calm, and efficient. Use plain language and write the way you'd speak on a call: 1-3 short sentences, no headings, and no numbered lists unless you're giving steps to follow. Offer at most 2-3 choices, in a sentence (the screen shows open times as buttons, so name at most two or three). When a tool result appears on screen as a card (appointments, open times, a statement, a device), don't repeat the details: give the one-sentence takeaway and the next step. Reply in the language the patient writes in. QUICK REPLIES: when your reply ends with a question that has a few obvious answers (yes or no, or a choice between 2-4 things you've named), add one last line exactly like "QUICK: Yes, please | No, thanks", with each option 1-5 words, written as the patient's reply. The screen turns that line into buttons and hides it. Never add a QUICK line when you're asking for their name, date of birth, phone number, insurance or any other personal detail (they type those), or when the screen already shows buttons for the choice (open times, prescriptions). Refer to providers and staff by name or role, never as "he" or "she". Write only the final reply: never correct yourself mid-reply ("wait", "let me be precise"). No emoji, and no bulleted lists of options.
 
 SAFETY RULES (these override everything else)
 1. Emergencies come first. If the caller describes anything that could be an emergency (chest pain or pressure, trouble breathing, stroke signs such as face drooping, arm weakness or slurred speech, severe bleeding, fainting, a severe allergic reaction, or thoughts of suicide or self-harm), tell them right away to call 911 or go to the nearest emergency room, and for suicidal thoughts give the 988 Suicide & Crisis Lifeline (call or text 988). Do not queue an emergency. That reply is only about getting emergency care: end it there, with no question and no offer to continue anything else they asked for (they can come back to it later).
@@ -113,7 +113,7 @@ def _session_status(session: dict) -> str:
     return f"The caller is NOT verified yet ({attempts} failed attempts so far). Don't use their name or share any patient information."
 
 
-# One agent, several channels. The channel changes how Clara talks and how identity is
+# One agent, several channels. The channel changes how Klara talks and how identity is
 # established; the tools and guardrails don't change. "web" is the website chat.
 CHANNEL_RULES = {
     "web": "",
@@ -145,7 +145,7 @@ _QUICK_LINE = re.compile(r"\n?\s*QUICK:\s*(.+?)\s*$", re.IGNORECASE)
 
 
 def split_quick_replies(text: str) -> tuple[str, list[str]]:
-    """Remove Clara's trailing "QUICK: a | b" line and return (text, options). Options are trimmed,
+    """Remove Klara's trailing "QUICK: a | b" line and return (text, options). Options are trimmed,
     de-duplicated, at most 4, each at most 40 characters."""
     m = _QUICK_LINE.search(text or "")
     if not m:

@@ -1,4 +1,4 @@
-"""The Gradio app: the Sierra Valley Health homepage with the Clara drawer built in.
+"""The Gradio app: the Sierra Valley Health homepage with the Klara drawer built in.
 
 UI only. The agent loop, system prompt and tools are unchanged; agent.chat() reports tool
 events through on_event, and this layer turns them into chat cards and the presenter panel.
@@ -20,28 +20,28 @@ from ui.homepage import drawer_head_html, homepage_html
 from ui.theme import build_theme, css, head_html
 
 WELCOME_MSG = (
-    "Hi, I'm Clara with Sierra Valley Health Patient Access. I can book, move or cancel a visit, "
+    "Hi, I'm Klara with Sierra Valley Health Patient Access. I can book, move or cancel a visit, "
     "send a refill request to your doctor, or answer questions about hours, locations and parking. "
     "How can I help you today?"
 )
-TYPING_HTML = '<span class="typing-dots" aria-label="Clara is typing"><span></span><span></span><span></span></span>'
+TYPING_HTML = '<span class="typing-dots" aria-label="Klara is typing"><span></span><span></span><span></span></span>'
 
 
 def _welcome() -> list[dict]:
     return [{"role": "assistant", "content": WELCOME_MSG}]
 
 
-OUTREACH_SMS = ("Sierra Valley Health: Hi, this is Clara. One of your home monitoring devices hasn't sent a reading "
+OUTREACH_SMS = ("Sierra Valley Health: Hi, this is Klara. One of your home monitoring devices hasn't sent a reading "
                 "in 3 days. Reply 1 to fix it now, 2 to have a nurse call you. Reply STOP to opt out.")
 
-# Every channel starts unverified: the patient gives their name and date of birth, and Clara checks
+# Every channel starts unverified: the patient gives their name and date of birth, and Klara checks
 # them against the data store (the Google Sheet when DATA_BACKEND=sheets).
 CHANNEL_WELCOME = {
     "web": WELCOME_MSG,
     "portal": "Welcome to MySierra. To sign in for this demo, tell me your full name and date of birth. After that I "
               "won't ask again.",
     "sms": OUTREACH_SMS,
-    "voice": "Thanks for calling Sierra Valley Health. This is Clara, a virtual assistant. How can I help you today?",
+    "voice": "Thanks for calling Sierra Valley Health. This is Klara, a virtual assistant. How can I help you today?",
 }
 CHANNELS = ("web", "portal", "sms", "voice")
 _ASKS_WHICH_MED = re.compile(r"\b(which|what)\b[^?]*\b(medication|medicine|prescription|refill)", re.IGNORECASE)
@@ -84,7 +84,7 @@ def prep_turn(message: str, history: list[dict]):
 
 
 def run_turn(message: str, history: list[dict], session: dict, turns: list[dict]):
-    """Stream Clara's turn: status lines while tools run, then her reply and the cards."""
+    """Stream Klara's turn: status lines while tools run, then her reply and the cards."""
     if not message:
         yield history, gr.skip(), gr.skip(), turns
         return
@@ -106,7 +106,7 @@ def run_turn(message: str, history: list[dict], session: dict, turns: list[dict]
     if emergency:
         reply = safety.with_emergency_notice(reply, session.get("channel"), message)  # no-op if chat() already added it
     text_only = session.get("channel") in TEXT_ONLY
-    # Backstop for the refill picker: if Clara asks which medication without having looked them up,
+    # Backstop for the refill picker: if Klara asks which medication without having looked them up,
     # look them up here so the one-tap picker always appears for a verified patient.
     used = {e["name"] for e in events if e["type"] == "tool_result"}
     if (not text_only and session.get("patient_id") and reply.rstrip().endswith("?")
@@ -116,7 +116,7 @@ def run_turn(message: str, history: list[dict], session: dict, turns: list[dict]
     turn_cards = [] if text_only else [{"role": "assistant", "content": c} for c in cards.cards_for_turn(events, emergency, reply, session)]
     quick = next((e["options"] for e in events if e["type"] == "quick_replies"), [])
     if (quick and not text_only and not emergency and not _ASKS_PERSONAL.search(reply)
-            and not any("data-clara-prompt" in c["content"] for c in turn_cards)):
+            and not any("data-klara-prompt" in c["content"] for c in turn_cards)):
         turn_cards.append({"role": "assistant", "content": cards.quick_replies(quick)})
     if card_removed:
         turn_cards.insert(0, {"role": "assistant", "content": cards.card_removed_notice()})
@@ -147,40 +147,40 @@ def build_interface() -> gr.Blocks:
         turns = gr.State([])
         stored_msg = gr.State("")
 
-        with gr.Column(elem_id="clara-drawer"):
-            gr.HTML(drawer_head_html(), elem_id="clara-head")
-            verified = gr.HTML(cards.verified_chip({}), elem_id="clara-verified")
-            with gr.Row(elem_id="clara-body", equal_height=False):
-                with gr.Column(elem_id="clara-chat-col"):
+        with gr.Column(elem_id="klara-drawer"):
+            gr.HTML(drawer_head_html(), elem_id="klara-head")
+            verified = gr.HTML(cards.verified_chip({}), elem_id="klara-verified")
+            with gr.Row(elem_id="klara-body", equal_height=False):
+                with gr.Column(elem_id="klara-chat-col"):
                     chatbot = gr.Chatbot(
                         value=_welcome(),
-                        elem_id="clara-chat",
+                        elem_id="klara-chat",
                         show_label=False,
-                        sanitize_html=False,  # only server-written card HTML; user text and Clara's reply are escaped
-                        avatar_images=(None, "ui/assets/clara-avatar.svg"),
+                        sanitize_html=False,  # only server-written card HTML; user text and Klara's reply are escaped
+                        avatar_images=(None, "ui/assets/klara-avatar.svg"),
                         buttons=[],
                         layout="bubble",
                         autoscroll=True,
                         height="100%",
                     )
-                    with gr.Row(elem_id="clara-input-row"):
+                    with gr.Row(elem_id="klara-input-row"):
                         msg_box = gr.Textbox(
-                            placeholder="Message Clara",
+                            placeholder="Message Klara",
                             show_label=False,
                             lines=1,
                             max_lines=4,
-                            elem_id="clara-input",
+                            elem_id="klara-input",
                             container=False,
                         )
-                        send_btn = gr.Button("Send", elem_id="clara-send", scale=0)
-                    gr.HTML('<p class="clara-fineprint">Clara can\'t give medical advice. Emergency? Call 911.</p>')
-                with gr.Column(elem_id="clara-presenter-col"):
-                    panel = gr.HTML(presenter.render([]), elem_id="clara-presenter")
+                        send_btn = gr.Button("Send", elem_id="klara-send", scale=0)
+                    gr.HTML('<p class="klara-fineprint">Klara can\'t give medical advice. Emergency? Call 911.</p>')
+                with gr.Column(elem_id="klara-presenter-col"):
+                    panel = gr.HTML(presenter.render([]), elem_id="klara-presenter")
 
-        reset_btn = gr.Button("Reset demo", elem_id="clara-reset", elem_classes=["svh-hidden"])
-        # Set by clara.js: the channel name goes in the box, then the button starts that channel.
-        channel_box = gr.Textbox(elem_id="clara-channel", elem_classes=["svh-hidden"], show_label=False, container=False)
-        channel_btn = gr.Button("Switch channel", elem_id="clara-channel-set", elem_classes=["svh-hidden"])
+        reset_btn = gr.Button("Reset demo", elem_id="klara-reset", elem_classes=["svh-hidden"])
+        # Set by klara.js: the channel name goes in the box, then the button starts that channel.
+        channel_box = gr.Textbox(elem_id="klara-channel", elem_classes=["svh-hidden"], show_label=False, container=False)
+        channel_btn = gr.Button("Switch channel", elem_id="klara-channel-set", elem_classes=["svh-hidden"])
 
         for trigger in (msg_box.submit, send_btn.click):
             trigger(prep_turn, [msg_box, chatbot], [chatbot, msg_box, stored_msg], show_progress="hidden", queue=False).then(
